@@ -1,0 +1,28 @@
+name: Eclipse ephemeris study
+on:
+  pull_request:
+    paths:
+      - 'studies/exact-box-robust-ephemeris/**'
+      - '.github/workflows/exact-box-robust-ephemeris.yml'
+      - 'results/asassn21co.json'
+      - 'results/asassn21co_plates.csv'
+      - 'results/events.txt'
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      matrix:
+        build: [optimized, sanitized]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -I -B -W error studies/exact-box-robust-ephemeris/check.py --build ${{ matrix.build }}
+        env:
+          CUDA_VISIBLE_DEVICES: ''
+          PYTHONDONTWRITEBYTECODE: '1'
